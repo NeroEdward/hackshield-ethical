@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HackShield - Ethical Hacking Playground</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0c0b;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            color: #00ff41;
+            padding: 16px;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #111211;
+            border: 1px solid #00ff41;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,255,65,0.1);
+        }
+        input, button, select {
+            background: #0a0c0b;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 8px 0;
+            width: 100%;
+            border-radius: 8px;
+        }
+        button {
+            cursor: pointer;
+            background: #00ff41;
+            color: #0a0c0b;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        button:active {
+            background: #00cc33;
+            transform: scale(0.98);
+        }
+        .success { color: #00ff41; }
+        .error { color: #ff4444; }
+        .terminal {
+            background: #000000;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 12px;
+            border-left: 3px solid #00ff41;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 5px #00ff41;
+        }
+        h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #00ff41;
+            display: inline-block;
+        }
+        h3 {
+            font-size: 16px;
+            margin: 16px 0 8px 0;
+            color: #00ff41;
+        }
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav button {
+            width: auto;
+            background: #1e1f1e;
+            color: #00ff41;
+            padding: 8px 16px;
+        }
+        .hidden {
+            display: none;
+        }
+        pre {
+            background: #000;
+            padding: 10px;
+            overflow-x: auto;
+            font-size: 11px;
+        }
+        .badge {
+            display: inline-block;
+            background: #00ff41;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        hr {
+            border-color: #00ff41;
+            margin: 16px 0;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .cursor {
+            animation: blink 1s infinite;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🛡️ HackShield <span style="font-size: 12px;">v1.0</span></h1>
+    <p id="userStatus" class="cursor">⚡ [ SYSTEM ] Belum login</p>
+
+    <!-- Login Section -->
+    <div id="loginSection" class="card">
+        <h2>🔐 LOGIN</h2>
+        <input type="text" id="username" placeholder="Username" value="demo">
+        <input type="password" id="password" placeholder="Password" value="demo123">
+        <button onclick="login()">🚪 ACCESS SYSTEM</button>
+        <div class="terminal">
+            💡 Demo Account:<br>
+            • admin / admin123 (Elite)<br>
+            • demo / demo123 (Hacker)
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appSection" class="hidden">
+        <div class="nav">
+            <button onclick="showPage('labs')">💀 LABS</button>
+            <button onclick="showPage('ctf')">🏁 CTF</button>
+            <button onclick="showPage('profile')">👤 PROFILE</button>
+            <button onclick="logout()">🚪 LOGOUT</button>
+        </div>
+
+        <!-- Labs Page -->
+        <div id="labsPage" class="card">
+            <h2>🎯 ATTACK LABS</h2>
+            <div id="labResult"></div>
+            
+            <h3>1. SQL Injection</h3>
+            <input type="text" id="sqliInput" placeholder="Username atau payload (contoh: ' OR '1'='1)">
+            <button onclick="testSQLi()">💉 TEST SQLi</button>
+            
+            <h3>2. XSS (Cross-Site Scripting)</h3>
+            <input type="text" id="xssInput" placeholder='<script>alert("XSS")</script>'>
+            <button onclick="testXSS()">⚠️ TEST XSS</button>
+            
+            <h3>3. IDOR</h3>
+            <input type="number" id="idorInput" placeholder="User ID (contoh: 2, 3, 999)">
+            <button onclick="testIDOR()">🔓 TEST IDOR</button>
+            
+            <h3>4. Command Injection</h3>
+            <input type="text" id="cmdInput" placeholder="8.8.8.8; ls">
+            <button onclick="testCMD()">💻 TEST COMMAND</button>
+        </div>
+
+        <!-- CTF Page -->
+        <div id="ctfPage" class="card hidden">
+            <h2>🏁 CAPTURE THE FLAG</h2>
+            <p>Temukan 8 flag tersembunyi!</p>
+            <input type="text" id="flagInput" placeholder="Masukkan flag...">
+            <button onclick="submitFlag()">🏆 SUBMIT FLAG</button>
+            <div id="ctfResult"></div>
+            <div id="flagList"></div>
+            <hr>
+            <div class="terminal">
+                💡 <strong>HINTS:</strong><br>
+                • Flag 1: Cek source code (CTRL+U / Lihat kode sumber)<br>
+                • Flag 2: Buka console browser (F12)<br>
+                • Flag 3: Lihat cookies di browser<br>
+                • Flag 4: Selesaikan lab SQL Injection<br>
+                • Flag 5: Selesaikan lab XSS<br>
+                • Flag 6: Selesaikan lab IDOR<br>
+                • Flag 7: Selesaikan lab Command Injection<br>
+                • Flag 8: Cek local storage browser
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="card hidden">
+            <h2>👤 PROFILE</h2>
+            <div class="terminal">
+                <p><strong>Username:</strong> <span id="profileUsername">-</span></p>
+                <p><strong>Level:</strong> <span id="profileLevel">-</span> <span id="levelBadge"></span></p>
+                <p><strong>Score:</strong> <span id="profileScore">0</span> points</p>
+                <p><strong>Flags ditemukan:</strong> <span id="profileFlags">0</span> / 8</p>
+                <p><strong>Labs selesai:</strong> <span id="labsDone">0</span> / 4</p>
+            </div>
+            <button onclick="generateCert()">📜 GENERATE CERTIFICATE</button>
+            <div id="certResult"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:5000';
+    let authToken = null;
+    let currentUser = null;
+
+    async function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        try {
+            const res = await fetch(`${API_URL}/api/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                authToken = data.token;
+                currentUser = data.user;
+                localStorage.setItem('token', authToken);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                document.getElementById('userStatus').innerHTML = `✅ Login sebagai: ${currentUser.username} (${currentUser.level})`;
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
+                showPage('labs');
+                loadProfile();
+            } else {
+                alert('❌ Login gagal: ' + data.error);
+            }
+        } catch(e) {
+            alert('❌ Gagal koneksi ke backend! Pastikan backend jalan di port 5000.\nError: ' + e.message);
+        }
+    }
+
+    function logout() {
+        authToken = null;
+        currentUser = null;
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        document.getElementById('loginSection').classList.remove('hidden');
+        document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('userStatus').innerHTML = '⚡ [ SYSTEM ] Belum login';
+    }
+
+    function showPage(page) {
+        document.getElementById('labsPage').classList.add('hidden');
+        document.getElementById('ctfPage').classList.add('hidden');
+        document.getElementById('profilePage').classList.add('hidden');
+        document.getElementById(`${page}Page`).classList.remove('hidden');
+        if (page === 'profile') loadProfile();
+        if (page === 'ctf') loadFlagList();
+    }
+
+    async function testSQLi() {
+        const input = document.getElementById('sqliInput').value;
+        if (!input) {
+            document.getElementById('labResult').innerHTML = '<div class="terminal">⚠️ Masukkan payload SQLi!</div>';
+            return;
+        }
+        const res = await fetch(`${API_URL}/api/lab/sqli`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify({ input })
+        });
+        const data = await res.json();
+        document.getElementById('labResult').innerHTML = `<div class="terminal">${data.message}</div>`;
+        if (data.success) loadProfile();
+    }
+
+    async function testXSS() {
+        const comment = document.getElementById('xssInput').value;
+        if (!comment) {
+            document.getElementById('labResult').innerHTML = '<div class="terminal">⚠️ Masukkan payload XSS!</div>';
+            return;
+        }
+        const res = await fetch(`${API_URL}/api/lab/xss`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify({ comment })
+        });
+        const data = await res.json();
+        document.getElementById('labResult').innerHTML = `<div class="terminal">${data.message}</div>`;
+        if (data.success) loadProfile();
+    }
+
+    async function testIDOR() {
+        const requestedUserId = parseInt(document.getElementById('idorInput').value);
+        if (!requestedUserId) {
+            document.getElementById('labResult').innerHTML = '<div class="terminal">⚠️ Masukkan ID user target!</div>';
+            return;
+        }
+        const res = await fetch(`${API_URL}/api/lab/idor`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify({ requestedUserId })
+        });
+        const data = await res.json();
+        document.getElementById('labResult').innerHTML = `<div class="terminal">${data.message}</div>`;
+        if (data.success) loadProfile();
+    }
+
+    async function testCMD() {
+        const command = document.getElementById('cmdInput').value;
+        if (!command) {
+            document.getElementById('labResult').innerHTML = '<div class="terminal">⚠️ Masukkan command injection!</div>';
+            return;
+        }
+        const res = await fetch(`${API_URL}/api/lab/cmd`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify({ command })
+        });
+        const data = await res.json();
+        document.getElementById('labResult').innerHTML = `<div class="terminal">${data.message}</div>`;
+        if (data.success) loadProfile();
+    }
+
+    async function submitFlag() {
+        const flagCode = document.getElementById('flagInput').value;
+        if (!flagCode) {
+            document.getElementById('ctfResult').innerHTML = '<div class="terminal">⚠️ Masukkan flag!</div>';
+            return;
+        }
+        const res = await fetch(`${API_URL}/api/ctf/submit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+            body: JSON.stringify({ flagCode })
+        });
+        const data = await res.json();
+        document.getElementById('ctfResult').innerHTML = `<div class="terminal">${data.message}</div>`;
+        if (data.success) {
+            loadProfile();
+            loadFlagList();
+        }
+    }
+
+    async function loadProfile() {
+        if (!authToken) return;
+        try {
+            const res = await fetch(`${API_URL}/api/user/profile`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const data = await res.json();
+            if (data.user) {
+                currentUser = data.user;
+                document.getElementById('profileUsername').innerText = data.user.username;
+                document.getElementById('profileLevel').innerText = data.user.level;
+                document.getElementById('profileScore').innerText = data.user.score;
+                document.getElementById('profileFlags').innerText = data.flagsFound || 0;
+                
+                const labsCompleted = (data.progress || []).filter(p => p.completed === 1).length;
+                document.getElementById('labsDone').innerText = `${labsCompleted}/4`;
+                
+                let badge = '';
+                if (data.user.level === 'Elite') badge = '<span class="badge">🔥 MASTER</span>';
+                else if (data.user.level === 'Hacker') badge = '<span class="badge">⚡ PRO</span>';
+                else if (data.user.level === 'Advanced') badge = '<span class="badge">📈 RISING</span>';
+                document.getElementById('levelBadge').innerHTML = badge;
+            }
+        } catch(e) {
+            console.error('Profile load error:', e);
+        }
+    }
+
+    async function loadFlagList() {
+        if (!authToken) return;
+        try {
+            const res = await fetch(`${API_URL}/api/ctf/flags`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const data = await res.json();
+            let html = '<h3>🏅 Flags Ditemukan:</h3>';
+            if (data.collectedFlags && data.collectedFlags.length > 0) {
+                html += '<ul>';
+                data.collectedFlags.forEach(f => html += `<li>✅ ${f}</li>`);
+                html += '</ul>';
+            } else {
+                html += '<p class="terminal">Belum ada flag ditemukan. Cari di source code, console, cookies, atau selesaikan lab!</p>';
+            }
+            document.getElementById('flagList').innerHTML = html;
+        } catch(e) {
+            console.error('Flag list error:', e);
+        }
+    }
+
+    function generateCert() {
+        if (!currentUser) return;
+        const certHtml = `
+            <div style="border:2px solid #00ff41; background:#000; padding:20px; margin-top:20px; text-align:center; border-radius:10px;">
+                <h2 style="color:#00ff41;">🏅 SERTIFIKAT ETHICAL HACKING</h2>
+                <p style="margin:20px 0;">Diberikan kepada:</p>
+                <h3 style="color:#00ff41; font-size:24px;">${currentUser.username}</h3>
+                <p>Level: ${currentUser.level} | Score: ${currentUser.score} points</p>
+                <p>Atas partisipasi dalam HackShield Academy</p>
+                <p>Menjadi bagian dari komunitas ethical hacking</p>
+                <small>${new Date().toLocaleDateString('id-ID')}</small>
+                <hr style="border-color:#00ff41;">
+                <p style="font-size:10px;">HackShield - Learn. Attack. Defend.</p>
+            </div>
+        `;
+        document.getElementById('certResult').innerHTML = certHtml;
+    }
+
+    // Cek auto login dari localStorage
+    const savedToken = localStorage.getItem('token');
+    const savedUser = localStorage.getItem('user');
+    if (savedToken && savedUser) {
+        authToken = savedToken;
+        currentUser = JSON.parse(savedUser);
+        document.getElementById('userStatus').innerHTML = `✅ Login sebagai: ${currentUser.username} (${currentUser.level})`;
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('appSection').classList.remove('hidden');
+        showPage('labs');
+        loadProfile();
+    }
+
+    // Flag tersembunyi di console
+    console.log('%c🏁 FLAG TERSEMBUNYI: FLAG{CONSOLE_LOG_IS_YOUR_FRIEND}', 'color: #00ff41; font-size: 16px;');
+    
+    // Flag di cookie
+    document.cookie = "flag_cookie=FLAG{COOKIE_MONSTER_NOM_NOM}; path=/";
+    
+    // Flag di local storage
+    localStorage.setItem('secret_flag', 'FLAG{LOCAL_STORAGE_IS_NOT_SECURE}');
+</script>
+</body>
+</html>
